@@ -10,6 +10,7 @@ export function registerRoutes(app: Express): Server {
       const art = await storage.createArt(artData);
       res.json(art);
     } catch (error) {
+      console.error("Create art error:", error);
       res.status(400).json({ message: "入力データが不正です" });
     }
   });
@@ -19,6 +20,7 @@ export function registerRoutes(app: Express): Server {
       const arts = await storage.getTopArts(10);
       res.json(arts);
     } catch (error) {
+      console.error("Get top arts error:", error);
       res.status(500).json({ message: "サーバーエラーが発生しました" });
     }
   });
@@ -29,6 +31,7 @@ export function registerRoutes(app: Express): Server {
       const arts = await storage.searchArts(query);
       res.json(arts);
     } catch (error) {
+      console.error("Search arts error:", error);
       res.status(500).json({ message: "検索中にエラーが発生しました" });
     }
   });
@@ -43,6 +46,7 @@ export function registerRoutes(app: Express): Server {
       await storage.incrementViews(id);
       res.json(art);
     } catch (error) {
+      console.error("Get art error:", error);
       res.status(500).json({ message: "サーバーエラーが発生しました" });
     }
   });

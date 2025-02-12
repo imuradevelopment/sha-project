@@ -22,14 +22,16 @@ export default function CreatePage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
+  const defaultValues: InsertArt = {
+    title: "",
+    description: "",
+    htmlCode: "",
+    tags: [],
+  };
+
   const form = useForm<InsertArt>({
     resolver: zodResolver(insertArtSchema),
-    defaultValues: {
-      title: "",
-      description: "",
-      htmlCode: "",
-      tags: [],
-    },
+    defaultValues,
   });
 
   const { mutate, isPending } = useMutation({
@@ -92,15 +94,14 @@ export default function CreatePage() {
           <FormField
             control={form.control}
             name="tags"
-            render={({ field }) => (
+            render={({ field: { onChange, value } }) => (
               <FormItem>
                 <FormLabel>タグ（カンマ区切り）</FormLabel>
                 <FormControl>
                   <Input
-                    {...field}
-                    value={field.value.join(", ")}
+                    value={value.join(", ")}
                     onChange={(e) =>
-                      field.onChange(
+                      onChange(
                         e.target.value
                           .split(",")
                           .map((tag) => tag.trim())

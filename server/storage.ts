@@ -1,6 +1,6 @@
 import { arts, type Art, type InsertArt } from "@shared/schema";
 import { db } from "./db";
-import { eq, ilike, desc } from "drizzle-orm";
+import { eq, ilike, desc, sql } from "drizzle-orm";
 
 export interface IStorage {
   createArt(art: InsertArt): Promise<Art>;
@@ -12,7 +12,15 @@ export interface IStorage {
 
 export class DatabaseStorage implements IStorage {
   async createArt(insertArt: InsertArt): Promise<Art> {
-    const [art] = await db.insert(arts).values(insertArt).returning();
+    const [art] = await db
+      .insert(arts)
+      .values({
+        title: insertArt.title,
+        description: insertArt.description,
+        htmlCode: insertArt.htmlCode,
+        tags: insertArt.tags,
+      })
+      .returning();
     return art;
   }
 
@@ -24,7 +32,9 @@ export class DatabaseStorage implements IStorage {
   async incrementViews(id: number): Promise<void> {
     await db
       .update(arts)
-      .set({ views: arts.views + 1 })
+      .set({
+        views: sql`${arts.views} + 1`,
+      })
       .where(eq(arts.id, id));
   }
 
@@ -33,7 +43,7 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(arts)
       .where(
-        ilike(arts.title, `%${query}%`),
+        ilike(arts.title, `%${query}%`)
       )
       .orderBy(desc(arts.views));
   }
